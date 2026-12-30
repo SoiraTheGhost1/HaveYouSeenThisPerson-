@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이 남자 보셨어요?</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&display=swap');
+html,body{margin:0;height:100%;background:#1b1e1c;color:#d9d6c8;font-family:'Nanum Myeongjo',serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh}
+canvas{height:min(58vh,115vw);aspect-ratio:3/4;image-rendering:pixelated;filter:contrast(1.35) grayscale(1);border:10px solid #d9d6c8}
+h1{margin:0;font-size:clamp(28px,7vw,56px);text-align:center}
+p{margin:0;font-size:13px;opacity:.5}
+div{display:flex;gap:24px}
+button{width:120px;height:64px;font:inherit;font-size:24px;background:none;color:inherit;border:3px solid currentColor;cursor:pointer}
+button:hover,button:focus-visible{background:#d9d6c8;color:#1b1e1c}
+</style>
+</head>
+<body>
+<canvas id="c" width="150" height="200" role="img" aria-label="왜곡된 가상의 남자 얼굴"></canvas>
+<h1>이 남자 보셨어요?</h1>
+<div><button>예</button><button>아니요</button></div>
+<p>모든 얼굴은 무작위로 생성된 가상의 얼굴입니다.</p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d',{willReadFrequently:true});
+const base=document.createElement('canvas');base.width=150;base.height=200;
+const b=base.getContext('2d');
+const r=(a,z)=>a+Math.random()*(z-a);
+function oval(cx,cy,rx,ry,col){b.fillStyle=col;b.beginPath();b.ellipse(cx,cy,rx,ry,0,0,7);b.fill()}
+const pick=n=>Math.floor(Math.random()*n);
+function line(pts,col,wd){b.strokeStyle=col;b.lineWidth=wd;b.beginPath();pts.forEach((p,i)=>i?b.lineTo(...p):b.moveTo(...p));b.stroke()}
+function face(){
+  b.filter='none';b.fillStyle=`hsl(40,5%,${r(20,75)}%)`;b.fillRect(0,0,150,200);
+  if(pick(3)==0)for(let y=20;y<200;y+=24){b.fillStyle='rgba(0,0,0,.25)';b.fillRect(0,y,150,2)}
+  b.filter='blur(1.2px)';
+  const w=r(32,54),h=r(48,70),ey=r(80,96),gap=r(13,23),L=r(30,80),skin=`hsl(25,25%,${L}%)`;
+  const hair=`hsl(25,15%,${pick(5)?r(5,30):r(55,80)}%)`,cloth=`hsl(0,0%,${r(8,65)}%)`;
+  const style=pick(6); // лысый, короткие, пышные, длинные, чёлка, кепка
+  if(style==3)oval(75,115,w+17,h+22,hair);
+  oval(75,215,r(60,90),r(42,58),cloth);
+  b.fillStyle=skin;const nk=r(.3,.55);b.fillRect(75-w*nk,130,w*nk*2,45);
+  if(pick(2))line([[52,170],[75,195],[98,170]],'#ddd',5);
+  if(style==1)oval(75,78,w+3,h-6,hair);
+  if(style==2)oval(75,70,w+r(10,18),h-r(2,10),hair);
+  oval(75-w,100,r(5,10),r(9,16),skin);oval(75+w,100,r(5,10),r(9,16),skin);
+  oval(75,102,w,h,skin);
+  if(pick(2))oval(75,128,w*r(.75,1),r(22,38),skin);
+  const top=102-h;
+  if(style==1||style==2)oval(75,top+9,w*.9,r(9,18),hair);
+  if(style==3){oval(75,top+10,w,15,hair)}
+  if(style==4){b.fillStyle=hair;b.fillRect(75-w*.9,top-2,w*1.8,r(24,34))}
+  if(style==5){oval(75,top+12,w+3,22,cloth);b.fillStyle='#222';b.fillRect(75-w-8,top+24,w*2+16,7)}
+  const brow=r(2,6),tilt=r(-5,5),eh=r(1.8,5);
+  for(const s of[-1,1]){
+    const ex=75+s*gap;
+    oval(ex,ey,11,8,'rgba(40,20,20,.3)');
+    oval(ex,ey,r(5,8),eh,'#ddd');
+    oval(ex,ey,2.5,Math.min(2.5,eh),'#111');
+    line([[ex-s*9,ey-11+tilt],[ex+s*10,ey-11-tilt]],hair,brow);
+  }
+  const nw=r(5,11),ny=r(110,120);
+  line([[75,ey+2],[75+r(-3,3),ny],[75-nw,ny+2]],'rgba(60,30,20,.5)',2.5);
+  oval(75,ny+3,nw,3,'rgba(50,20,20,.35)');
+  const my=r(134,146),mw=r(9,23),bend=r(-4,4);
+  if(pick(4)==0)oval(75,152,w*.75,r(16,28),hair);
+  line([[75-mw,my-bend],[75,my+bend],[75+mw,my-bend]],'#3d201c',r(2,6));
+  if(pick(3)==0)line([[75-mw,my-4],[75,my-9],[75+mw,my-4]],hair,r(3,8));
+  if(pick(3)==0){ // очки
+    for(const s of[-1,1]){b.strokeStyle='#111';b.lineWidth=2.5;b.beginPath();b.ellipse(75+s*gap,ey,12,pick(2)?12:8,0,0,7);b.stroke()}
+    line([[75-gap+12,ey],[75+gap-12,ey]],'#111',2);
+  }
+  if(pick(4)==0){const sx=75+r(-.6,.6)*w;line([[sx,r(100,120)],[sx+r(-9,9),r(128,145)]],'rgba(120,50,50,.7)',2)}
+  if(pick(4)==0)oval(75+r(-.6,.6)*w,r(108,140),2,2,'#2a1612');
+}
+function glitch(power){
+  x.drawImage(base,0,0);
+  for(let i=0;i<power;i++){
+    const y=r(0,195),h=r(1,9);
+    x.drawImage(base,0,y,150,h,r(-18,18),y,150,h);
+  }
+  // пикселизация полосы глаз: дополнительное «скрытие личности»
+  x.drawImage(c,20,76,110,24,0,0,18,4);
+  x.imageSmoothingEnabled=false;
+  x.drawImage(c,0,0,18,4,20,76,110,24);
+  x.imageSmoothingEnabled=true;
+  const img=x.getImageData(0,0,150,200),d=img.data;
+  for(let i=0;i<d.length;i+=4){const n=r(-28,28);d[i]+=n;d[i+1]+=n;d[i+2]+=n}
+  x.putImageData(img,0,0);
+}
+let busy=false;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+face();glitch(5);
+function answer(){
+  if(busy)return;busy=true;
+  let n=0;
+  const step=()=>{
+    face();glitch(calm?5:30);
+    if(++n<(calm?1:8))setTimeout(step,80);
+    else{glitch(5);busy=false}
+  };
+  step();
+}
+document.querySelectorAll('button').forEach(q=>q.onclick=answer);
+</script>
+</body>
+</html>
