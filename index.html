@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>이 남자 보셨어요?</title>
+<title>이 사람 보셨어요?</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&display=swap');
 html,body{margin:0;height:100%;background:#1b1e1c;color:#d9d6c8;font-family:'Nanum Myeongjo',serif}
@@ -21,18 +21,19 @@ radial-gradient(circle at 82% 18%,transparent 7%,#0006 7.6%,transparent 9%),
 radial-gradient(ellipse at center,#4a4a4a 30%,#262626 75%,#090909);min-height:100%}
 button:hover,button:focus-visible{background:#cfcfcf;color:#111}
 img{border-color:#8c8c8c;box-shadow:0 6px 24px #0009;rotate:-1.2deg}
+.ad{color:#ff2b2b;opacity:1;font-size:clamp(14px,4vw,18px);text-align:center;padding:0 16px}
 </style>
 </head>
 <body>
 <img id="f" src="1arg.jpg" alt="искажённый портрет">
-<h1>이 남자 보셨어요?</h1>
+<h1>이 사람 보셨어요?</h1>
 <div><button>예</button><button>아니요</button></div>
+<p class="ad">더욱 몰입감 넘치는 게임 경험을 위해 저희 앱을 다운로드하세요!</p>
 <script>
 const files=Array.from({length:12},(_,i)=>(i+1)+'arg.jpg');
 files.forEach(n=>new Image().src=n);
 const f=document.getElementById('f');
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let queue=[],busy=false;
+let queue=[],side=1;
 function next(){
   if(!queue.length){
     queue=files.filter(n=>n!=f.getAttribute('src'));
@@ -41,14 +42,9 @@ function next(){
   return queue.pop();
 }
 function answer(){
-  if(busy)return;busy=true;
-  const result=next();let n=calm?0:8;
-  (function step(){
-    if(n--<=0){f.src=result;f.style.transform='';busy=false;return}
-    f.src=files[Math.floor(Math.random()*files.length)];
-    f.style.transform=`translateX(${Math.random()*24-12}px)`;
-    setTimeout(step,80);
-  })();
+  f.src=next();
+  side=-side;
+  f.style.rotate=side*(1.5+Math.random()*3.5)+'deg';
 }
 document.querySelectorAll('button').forEach(q=>q.onclick=answer);
 </script>
